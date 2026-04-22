@@ -1,0 +1,4 @@
+timestamp,Age,MonthlyIncome,JobSatisfaction,WorkLifeBalance,YearsAtCompany,YearsSinceLastPromotion,PerformanceRating,WorkHoursPerDay,risk_score,risk_category,prediction_label
+2026-04-22 12:25:23,30,5000.0,3,3,5,1,3,8.0,17,Low Risk,Low Risk – Likely to Stay
+2026-04-22 12:25:31,30,5000.0,3,3,5,1,3,8.0,17,Low Risk,Low Risk – Likely to Stay
+2026-04-22 12:25:59,30,5000.0,2,2,5,1,2,8.0,76,High Risk,High Risk – Likely to Leave

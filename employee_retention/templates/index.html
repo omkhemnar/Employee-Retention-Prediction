@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Synthetic Oracle | Employee Retention AI</title>
+    <meta name="description" content="AI-powered employee attrition prediction and HR decision intelligence system."/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: { extend: {
+            colors: {
+              "primary": "#81ecff", "secondary": "#ac89ff", "tertiary": "#b1ffce",
+              "error": "#ff716c", "on-surface": "#ffffff", "on-surface-variant": "#adaaaa",
+              "surface": "#0e0e0e", "surface-container-low": "#131313",
+              "surface-container-high": "#201f1f", "surface-container-highest": "#262626",
+              "error-container": "#9f0519", "on-error-container": "#ffa8a3",
+              "primary-dim": "#00d4ec", "secondary-dim": "#874cff",
+              "secondary-container": "#7000ff", "on-background": "#ffffff", "background": "#0e0e0e"
+            },
+            borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+            fontFamily: { "headline": ["Space Grotesk"], "display": ["Space Grotesk"], "body": ["Inter"] }
+          }}
+        }
+    </script>
+</head>
+<body class="text-on-background bg-background min-h-screen overflow-x-hidden">
+
+<!-- ═══════════════ TOP NAV ═══════════════ -->
+<header class="fixed top-0 left-0 w-full z-[100] flex justify-between items-center px-8 h-18 py-4 bg-[#0e0e0e]/80 backdrop-blur-2xl border-b border-white/5">
+    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 font-display font-bold uppercase tracking-widest text-sm">
+        🧠 SYNTHETIC ORACLE
+    </span>
+    <nav class="flex gap-6 font-display uppercase tracking-widest text-xs">
+        <a href="/" class="text-cyan-400 font-bold border-b-2 border-cyan-400 pb-1">Predict</a>
+        <a href="/analytics" class="text-slate-400 hover:text-cyan-300 transition-colors pb-1">Analytics</a>
+        <a href="/history" class="text-slate-400 hover:text-cyan-300 transition-colors pb-1">History</a>
+    </nav>
+</header>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col z-[90] w-64 bg-[#131313]/90 backdrop-blur-3xl border-r border-white/5 shadow-[20px_0_40px_-20px_rgba(0,0,0,0.5)] pt-20">
+    <div class="px-6 py-6 border-b border-white/5">
+        <p class="font-display font-bold text-cyan-400 text-base">Retention Core</p>
+        <p class="text-slate-500 text-[10px] uppercase tracking-wider mt-1">AI Probability Engine v5.0</p>
+    </div>
+    <nav class="flex-1 py-4">
+        <a href="/" class="flex items-center gap-3 px-6 py-3 text-cyan-400 bg-cyan-500/10 border-r-4 border-cyan-400 text-sm font-medium">
+            <span class="material-symbols-outlined text-lg">psychology_alt</span> Predict
+        </a>
+        <a href="/analytics" class="flex items-center gap-3 px-6 py-3 text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:translate-x-1 transition-all text-sm">
+            <span class="material-symbols-outlined text-lg">analytics</span> Analytics
+        </a>
+        <a href="/history" class="flex items-center gap-3 px-6 py-3 text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:translate-x-1 transition-all text-sm">
+            <span class="material-symbols-outlined text-lg">history</span> History
+        </a>
+    </nav>
+    <div class="p-6">
+        <a href="/" class="block w-full text-center bg-surface-container-highest border border-white/10 rounded-xl py-2.5 text-xs font-bold uppercase tracking-widest text-primary hover:bg-primary/10 transition-colors">
+            New Analysis
+        </a>
+    </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="ml-64 pt-20 px-8 pb-16">
+
+    <!-- ── HIGH RISK ALERT BANNER ──────────────────────── -->
+    {% if result and result.is_high_risk %}
+    <div id="alert-banner" class="mt-6 mb-4 px-6 py-4 rounded-xl border border-error bg-error-container/30 flex items-center gap-4 shadow-[0_0_30px_rgba(255,113,108,0.25)] animate-pulse-slow">
+        <span class="material-symbols-outlined text-error text-3xl">crisis_alert</span>
+        <div>
+            <p class="font-display font-bold text-error text-lg">⚠️ High Risk Employee — Immediate Action Required</p>
+            <p class="text-on-error-container text-sm mt-0.5">Risk score of <strong>{{ result.risk_score }}/100</strong> exceeds the critical threshold of 70. HR intervention is strongly advised.</p>
+        </div>
+        <button onclick="document.getElementById('alert-banner').remove()" class="ml-auto text-slate-400 hover:text-white transition-colors">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="mt-6 mb-4 px-6 py-4 bg-error-container text-on-error-container border border-error rounded-xl flex items-center gap-3">
+        <span class="material-symbols-outlined">error</span> <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <!-- ── TREND BADGE ───────────────────────────────── -->
+    {% if trend %}
+    <div class="mt-6 mb-2 flex items-center gap-2">
+        <span class="text-xs text-slate-500 uppercase tracking-widest font-bold">Portfolio Trend:</span>
+        <span class="text-xs font-bold px-3 py-1 rounded-full border
+            {% if '↑' in trend %}bg-error/10 border-error text-error
+            {% elif '↓' in trend %}bg-tertiary/10 border-tertiary text-tertiary
+            {% else %}bg-primary/10 border-primary text-primary{% endif %}">
+            {{ trend }}
+        </span>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-12 gap-6 mt-4">
+        <!-- ══ LEFT COL: INPUT + WHAT-IF ══════════════════ -->
+        <section class="col-span-12 xl:col-span-5 flex flex-col gap-6">
+
+            <!-- Prediction Form -->
+            <div class="glass-card rounded-xl p-8 neon-glow-primary">
+                <h2 class="font-display text-xl font-bold mb-6 text-primary flex items-center gap-2">
+                    <span class="material-symbols-outlined">tune</span> Employee Profile
+                </h2>
+                <form id="predict-form" action="{{ url_for('predict') }}" method="post" class="space-y-6">
+                    <!-- Sliders -->
+                    {% set sliders = [
+                        ('JobSatisfaction',  'Job Satisfaction',  4, data.get('JobSatisfaction', 3)  if data else 3),
+                        ('WorkLifeBalance',  'Work-Life Balance', 4, data.get('WorkLifeBalance', 3)   if data else 3),
+                        ('PerformanceRating','Performance Rating',4, data.get('PerformanceRating', 3) if data else 3),
+                    ] %}
+                    {% for name, label, mx, val in sliders %}
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">{{ label }}</label>
+                            <span class="text-primary font-mono text-[10px]" id="lbl-{{ name }}">{{ val }} / {{ mx }}</span>
+                        </div>
+                        <input name="{{ name }}" id="inp-{{ name }}" type="range" min="1" max="{{ mx }}" step="1" value="{{ val }}"
+                            class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider"
+                            oninput="document.getElementById('lbl-{{ name }}').innerText = this.value + ' / {{ mx }}'"/>
+                    </div>
+                    {% endfor %}
+
+                    <!-- Work Hours Slider -->
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Work Hours / Day</label>
+                            <span class="text-primary font-mono text-[10px]" id="lbl-WorkHoursPerDay">{{ data.get('WorkHoursPerDay', 8.0) if data else '8.0' }} hrs</span>
+                        </div>
+                        <input name="WorkHoursPerDay" id="inp-WorkHoursPerDay" type="range" min="4" max="16" step="0.5" value="{{ data.get('WorkHoursPerDay', 8.0) if data else 8.0 }}"
+                            class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider"
+                            oninput="document.getElementById('lbl-WorkHoursPerDay').innerText = this.value + ' hrs'"/>
+                    </div>
+
+                    <!-- Number Inputs -->
+                    <div class="grid grid-cols-2 gap-3">
+                        {% set numbers = [
+                            ('Age',                     'Age',              'number', 18, 70,  data.get('Age', 30)                      if data else 30),
+                            ('MonthlyIncome',            'Income ($)',        'number', 1000, 99999, data.get('MonthlyIncome', 5000)       if data else 5000),
+                            ('YearsAtCompany',           'Tenure (yrs)',      'number', 0, 40,  data.get('YearsAtCompany', 5)             if data else 5),
+                            ('YearsSinceLastPromotion',  'Promo Gap (yrs)',   'number', 0, 20,  data.get('YearsSinceLastPromotion', 1)    if data else 1),
+                        ] %}
+                        {% for name, label, typ, mn, mx, val in numbers %}
+                        <div class="space-y-1">
+                            <label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">{{ label }}</label>
+                            <input name="{{ name }}" id="inp-num-{{ name }}" type="{{ typ }}" min="{{ mn }}" max="{{ mx }}" value="{{ val }}"
+                                class="w-full bg-surface-container-low border border-white/5 rounded-xl px-3 py-2.5 text-on-surface text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" required/>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button id="submit-btn" type="submit"
+                        class="relative group w-full py-4 rounded-xl bg-gradient-to-r from-secondary to-primary font-display font-bold text-base tracking-tight text-[#003840] flex items-center justify-center gap-2 overflow-hidden shadow-[0_0_20px_rgba(129,236,255,0.35)] hover:shadow-[0_0_35px_rgba(129,236,255,0.55)] active:scale-95 transition-all">
+                        <span id="btn-label" class="relative z-10 flex items-center gap-2">
+                            Analyze Employee
+                            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">model_training</span>
+                        </span>
+                        <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- ── WHAT-IF ANALYSIS PANEL ──────────────────── -->
+            {% if result %}
+            <div class="glass-card rounded-xl p-6 border border-secondary/20">
+                <h3 class="font-display font-bold text-secondary flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined">auto_fix_high</span> What-If Simulator
+                </h3>
+                <p class="text-xs text-on-surface-variant mb-5">Adjust a parameter below and see how it impacts the risk score — no page reload.</p>
+
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Simulated Income ($)</label>
+                            <span class="text-secondary font-mono text-[10px]" id="wi-income-lbl">{{ data.get('MonthlyIncome', 5000) if data else 5000 }}</span>
+                        </div>
+                        <input id="wi-income" type="range" min="1000" max="25000" step="500" value="{{ data.get('MonthlyIncome', 5000) if data else 5000 }}"
+                            class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider-secondary"
+                            oninput="document.getElementById('wi-income-lbl').innerText = '$'+this.value; runWhatIf()"/>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Simulated Job Satisfaction</label>
+                            <span class="text-secondary font-mono text-[10px]" id="wi-sat-lbl">{{ data.get('JobSatisfaction', 3) if data else 3 }} / 4</span>
+                        </div>
+                        <input id="wi-sat" type="range" min="1" max="4" step="1" value="{{ data.get('JobSatisfaction', 3) if data else 3 }}"
+                            class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider-secondary"
+                            oninput="document.getElementById('wi-sat-lbl').innerText = this.value+' / 4'; runWhatIf()"/>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Simulated Work-Life Balance</label>
+                            <span class="text-secondary font-mono text-[10px]" id="wi-wlb-lbl">{{ data.get('WorkLifeBalance', 3) if data else 3 }} / 4</span>
+                        </div>
+                        <input id="wi-wlb" type="range" min="1" max="4" step="1" value="{{ data.get('WorkLifeBalance', 3) if data else 3 }}"
+                            class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider-secondary"
+                            oninput="document.getElementById('wi-wlb-lbl').innerText = this.value+' / 4'; runWhatIf()"/>
+                    </div>
+                </div>
+
+                <div id="wi-result" class="mt-5 hidden p-4 rounded-xl bg-surface-container-low border border-white/10">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant">Original Risk</p>
+                            <p class="font-display font-bold text-2xl text-on-surface" id="wi-orig-score">—</p>
+                        </div>
+                        <span class="material-symbols-outlined text-on-surface-variant">arrow_forward</span>
+                        <div class="text-right">
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant">Simulated Risk</p>
+                            <p class="font-display font-bold text-2xl" id="wi-new-score">—</p>
+                        </div>
+                        <div class="text-right ml-4">
+                            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant">Delta</p>
+                            <p class="font-display font-bold text-xl" id="wi-delta">—</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-on-surface-variant mt-3 text-center" id="wi-verdict">—</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Segment Cards -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="glass-card rounded-xl p-4 border-l-4 border-error">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">High Risk</p>
+                    <p class="text-2xl font-display font-bold text-error">71–100</p>
+                </div>
+                <div class="glass-card rounded-xl p-4 border-l-4 border-secondary">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Medium</p>
+                    <p class="text-2xl font-display font-bold text-secondary">41–70</p>
+                </div>
+                <div class="glass-card rounded-xl p-4 border-l-4 border-tertiary">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Low Risk</p>
+                    <p class="text-2xl font-display font-bold text-tertiary">0–40</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ RIGHT COL: RESULTS ══════════════════════════ -->
+        <section class="col-span-12 xl:col-span-7 flex flex-col gap-6">
+
+            <!-- Result + Gauge Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Status Card -->
+                <div class="glass-card rounded-xl p-7 flex flex-col justify-between relative overflow-hidden
+                    {% if result and result.is_high_risk %}border border-error shadow-[0_0_30px_rgba(255,113,108,0.15)]
+                    {% elif result %}border border-tertiary shadow-[0_0_20px_rgba(177,255,206,0.08)]
+                    {% else %}border border-white/5{% endif %}">
+
+                    {% if result %}
+                        {% if result.is_high_risk %}
+                            <span class="text-[10px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest mb-3 inline-block bg-error-container text-on-error-container">⚠ System Alert</span>
+                            <h3 class="font-display text-3xl font-bold text-error leading-tight tracking-tighter">{{ result.status }}</h3>
+                        {% else %}
+                            <span class="text-[10px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest mb-3 inline-block bg-[#005c38] text-[#b1ffce]">✓ System Clear</span>
+                            <h3 class="font-display text-3xl font-bold text-tertiary leading-tight tracking-tighter">{{ result.status }}</h3>
+                        {% endif %}
+
+                        <!-- Probability & Category -->
+                        <div class="mt-4 flex flex-col gap-2">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-on-surface-variant uppercase tracking-widest">Probability:</span>
+                                <span class="font-display font-bold text-lg
+                                    {% if result.is_high_risk %}text-error{% elif result.risk_score > 40 %}text-secondary{% else %}text-tertiary{% endif %}">
+                                    {{ result.leave_prob }}% chance of leaving
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-on-surface-variant uppercase tracking-widest">Risk Level:</span>
+                                <span class="font-bold text-sm px-3 py-0.5 rounded-full
+                                    {% if result.risk_category == 'High Risk' %}bg-error/20 text-error border border-error/40
+                                    {% elif result.risk_category == 'Medium Risk' %}bg-secondary/20 text-secondary border border-secondary/40
+                                    {% else %}bg-tertiary/20 text-tertiary border border-tertiary/40{% endif %}">
+                                    {{ result.risk_category }}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-on-surface-variant uppercase tracking-widest">Segment:</span>
+                                <span class="text-sm text-on-surface font-medium">{{ result.segment }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <span class="text-[10px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest mb-3 inline-block bg-surface-container-highest text-on-surface-variant border border-white/10">Awaiting Input</span>
+                        <h3 class="font-display text-3xl font-bold text-on-surface leading-tight tracking-tighter">Ready for Analysis</h3>
+                        <p class="text-on-surface-variant text-sm mt-4">Fill in the employee profile and click Analyze Employee to get the AI prediction.</p>
+                    {% endif %}
+
+                    {% if result and result.is_high_risk %}
+                    <div class="absolute -right-6 -bottom-6 opacity-10">
+                        <span class="material-symbols-outlined text-[100px] text-error">warning</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Circular Risk Gauge -->
+                <div class="glass-card rounded-xl p-7 flex flex-col items-center justify-center text-center">
+                    {% set risk_val = result.risk_score if result else 0 %}
+                    {% set dash_offset = 440 - (440 * risk_val / 100) %}
+                    <div class="relative w-36 h-36">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
+                            <circle cx="80" cy="80" fill="transparent" r="70" stroke="#262626" stroke-width="14"/>
+                            <circle cx="80" cy="80" fill="transparent" r="70"
+                                stroke="url(#gauge-gradient)"
+                                stroke-dasharray="440"
+                                stroke-dashoffset="{{ dash_offset }}"
+                                stroke-linecap="round" stroke-width="14"
+                                style="transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1);"/>
+                            <defs>
+                                <linearGradient id="gauge-gradient" x1="0%" x2="100%" y1="0%" y2="0%">
+                                    <stop offset="0%" stop-color="#b1ffce"/>
+                                    <stop offset="50%" stop-color="#ac89ff"/>
+                                    <stop offset="100%" stop-color="#ff716c"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <!-- glow layer -->
+                        <div class="absolute inset-0 blur-xl opacity-25 pointer-events-none">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
+                                <circle cx="80" cy="80" fill="transparent" r="70" stroke="#ff716c"
+                                    stroke-dasharray="440" stroke-dashoffset="{{ dash_offset }}"
+                                    stroke-linecap="round" stroke-width="14"/>
+                            </svg>
+                        </div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-4xl font-display font-bold text-on-surface">{{ "%.0f"|format(risk_val) }}</span>
+                            <span class="text-[9px] uppercase font-bold text-on-surface-variant tracking-widest mt-0.5">/ 100</span>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Attrition Risk Score</p>
+                    {% if result %}
+                    <p class="mt-1 text-xs text-on-surface-variant">Confidence: <strong class="text-primary">{{ (100 - (result.leave_prob if result.leave_prob < 50 else 100 - result.leave_prob))|round(0)|int }}%</strong></p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Explainability: Top Factors -->
+            <div class="glass-card rounded-xl p-7 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-r from-transparent to-primary/3 pointer-events-none"></div>
+                <h4 class="font-display text-base font-bold mb-5 uppercase tracking-widest flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">insights</span> Top Attrition Factors (AI Explanation)
+                </h4>
+                <div class="space-y-5">
+                    {% if result and result.factors %}
+                        {% for factor in result.factors %}
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold uppercase tracking-widest">
+                                <span class="text-on-surface-variant">{{ factor.name }}
+                                    <span class="normal-case text-on-surface font-normal ml-1">(value: {{ factor.value }})</span>
+                                </span>
+                                <span class="{% if 'Increased' in factor.direction %}text-error{% else %}text-tertiary{% endif %}">
+                                    {{ factor.direction }}
+                                </span>
+                            </div>
+                            <div class="w-full h-2.5 bg-surface-container-low rounded-full overflow-hidden border border-white/5">
+                                <div class="h-full rounded-full
+                                    {% if 'Increased' in factor.direction %}
+                                        bg-gradient-to-r from-secondary to-error shadow-[0_0_8px_rgba(255,113,108,0.4)]
+                                    {% else %}
+                                        bg-gradient-to-r from-primary-dim to-tertiary
+                                    {% endif %}
+                                    {% if loop.index == 1 %}w-[85%]{% elif loop.index == 2 %}w-[62%]{% else %}w-[40%]{% endif %}
+                                    transition-all duration-1000">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-10 opacity-40 border border-dashed border-white/10 rounded-lg">
+                            <span class="material-symbols-outlined text-4xl text-on-surface-variant block mb-2">bar_chart</span>
+                            <p class="text-xs uppercase tracking-widest text-on-surface-variant font-bold">Run an analysis to see AI explanations</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- AI Recommendations -->
+            <div>
+                <h4 class="font-display text-base font-bold mb-4 uppercase tracking-widest flex items-center gap-2">
+                    <span class="material-symbols-outlined text-secondary">lightbulb</span> AI Prescriptive Recommendations
+                </h4>
+                <div class="grid grid-cols-1 gap-3">
+                    {% if result and result.recommendations %}
+                        {% for rec in result.recommendations %}
+                        <div class="glass-card rounded-xl px-5 py-4 flex items-start gap-4 hover:bg-surface-container-high hover:-translate-y-0.5 transition-all border border-white/5 hover:border-white/10">
+                            <div class="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center
+                                {% if loop.index % 3 == 1 %}bg-primary/10 text-primary
+                                {% elif loop.index % 3 == 2 %}bg-secondary/10 text-secondary
+                                {% else %}bg-tertiary/10 text-tertiary{% endif %}">
+                                <span class="material-symbols-outlined text-lg">
+                                    {% if 'Salary' in rec or 'Income' in rec or 'Compensation' in rec or 'Bonus' in rec %}payments
+                                    {% elif 'Promot' in rec or 'Fast' in rec or 'Role' in rec %}rocket_launch
+                                    {% elif 'Work' in rec or 'Hours' in rec or 'Flexible' in rec or 'Balance' in rec %}balance
+                                    {% elif 'Engagement' in rec or 'Recognition' in rec %}favorite
+                                    {% elif 'Onboard' in rec or 'Mentor' in rec %}school
+                                    {% else %}psychology{% endif %}
+                                </span>
+                            </div>
+                            <p class="text-sm text-on-surface-variant leading-relaxed">{{ rec }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="glass-card rounded-xl p-6 opacity-30 text-center border border-dashed border-white/10">
+                            <span class="material-symbols-outlined text-3xl text-on-surface-variant block mb-2">hourglass_empty</span>
+                            <p class="text-xs uppercase tracking-widest text-on-surface-variant">Run analysis to generate HR recommendations</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent History Preview -->
+            {% if recent %}
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-display text-base font-bold uppercase tracking-widest flex items-center gap-2">
+                        <span class="material-symbols-outlined text-on-surface-variant">history</span> Recent Analyses
+                    </h4>
+                    <a href="/history" class="text-xs text-primary hover:underline">View Full History →</a>
+                </div>
+                <div class="glass-card rounded-xl overflow-hidden border border-white/5">
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr class="border-b border-white/5 text-on-surface-variant uppercase tracking-widest">
+                                <th class="px-4 py-3 text-left">Time</th>
+                                <th class="px-4 py-3 text-left">Age</th>
+                                <th class="px-4 py-3 text-left">Income</th>
+                                <th class="px-4 py-3 text-left">Score</th>
+                                <th class="px-4 py-3 text-left">Category</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent %}
+                            <tr class="border-b border-white/5 hover:bg-white/3 transition-colors">
+                                <td class="px-4 py-3 text-on-surface-variant font-mono">{{ r.timestamp[11:16] if r.timestamp else '—' }}</td>
+                                <td class="px-4 py-3">{{ r.Age }}</td>
+                                <td class="px-4 py-3">${{ r.MonthlyIncome }}</td>
+                                <td class="px-4 py-3 font-bold font-display
+                                    {% if r.risk_category == 'High Risk' %}text-error
+                                    {% elif r.risk_category == 'Medium Risk' %}text-secondary
+                                    {% else %}text-tertiary{% endif %}">{{ r.risk_score }}</td>
+                                <td class="px-4 py-3 font-bold
+                                    {% if r.risk_category == 'High Risk' %}text-error
+                                    {% elif r.risk_category == 'Medium Risk' %}text-secondary
+                                    {% else %}text-tertiary{% endif %}">{{ r.risk_category }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+        </section>
+    </div>
+</main>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script>
+// ── Form Submit Loading State ──
+const form      = document.getElementById('predict-form');
+const submitBtn = document.getElementById('submit-btn');
+const btnLabel  = document.getElementById('btn-label');
+if (form) {
+    form.addEventListener('submit', () => {
+        btnLabel.innerHTML = `<span class="material-symbols-outlined" style="animation:spin 1s linear infinite">refresh</span> Running Analysis...`;
+        submitBtn.style.opacity = '0.7';
+        submitBtn.style.pointerEvents = 'none';
+    });
+}
+
+// ── What-If Simulator ──
+const originalData = {
+    Age:                     {{ data.get('Age', 30) if data else 30 }},
+    MonthlyIncome:           {{ data.get('MonthlyIncome', 5000) if data else 5000 }},
+    JobSatisfaction:         {{ data.get('JobSatisfaction', 3) if data else 3 }},
+    WorkLifeBalance:         {{ data.get('WorkLifeBalance', 3) if data else 3 }},
+    YearsAtCompany:          {{ data.get('YearsAtCompany', 5) if data else 5 }},
+    YearsSinceLastPromotion: {{ data.get('YearsSinceLastPromotion', 1) if data else 1 }},
+    PerformanceRating:       {{ data.get('PerformanceRating', 3) if data else 3 }},
+    WorkHoursPerDay:         {{ data.get('WorkHoursPerDay', 8.0) if data else 8.0 }},
+};
+
+let wiTimer = null;
+function runWhatIf() {
+    clearTimeout(wiTimer);
+    wiTimer = setTimeout(async () => {
+        const modified = Object.assign({}, originalData, {
+            MonthlyIncome:   parseInt(document.getElementById('wi-income')?.value || originalData.MonthlyIncome),
+            JobSatisfaction: parseInt(document.getElementById('wi-sat')?.value    || originalData.JobSatisfaction),
+            WorkLifeBalance: parseInt(document.getElementById('wi-wlb')?.value    || originalData.WorkLifeBalance),
+        });
+        try {
+            const res  = await fetch('/whatif', {
+                method:  'POST',
+                headers: {'Content-Type': 'application/json'},
+                body:    JSON.stringify({ original: originalData, modified })
+            });
+            const data = await res.json();
+            const panel    = document.getElementById('wi-result');
+            const origEl   = document.getElementById('wi-orig-score');
+            const newEl    = document.getElementById('wi-new-score');
+            const deltaEl  = document.getElementById('wi-delta');
+            const verdict  = document.getElementById('wi-verdict');
+
+            if (data.error) { panel.classList.remove('hidden'); origEl.textContent = 'Error'; return; }
+
+            panel.classList.remove('hidden');
+            origEl.textContent = data.original_score;
+            newEl.textContent  = data.new_score;
+            const d = data.delta;
+            deltaEl.textContent = (d > 0 ? '+' : '') + d;
+            deltaEl.className   = `font-display font-bold text-xl ${d < 0 ? 'text-tertiary' : d > 0 ? 'text-error' : 'text-primary'}`;
+
+            if (data.direction === 'improved')
+                verdict.textContent = `✅ This intervention reduces risk from "${data.original_category}" → "${data.new_category}".`;
+            else if (data.direction === 'worsened')
+                verdict.textContent = `⚠️ This change worsens risk from "${data.original_category}" → "${data.new_category}".`;
+            else
+                verdict.textContent = 'No significant change in risk level.';
+        } catch(e) { console.error('What-If error:', e); }
+    }, 400);
+}
+
+// ── CSS spin keyframe ──
+const s = document.createElement('style');
+s.innerHTML = `@keyframes spin { to { transform: rotate(360deg); } }`;
+document.head.appendChild(s);
+</script>
+
+</body>
+</html>

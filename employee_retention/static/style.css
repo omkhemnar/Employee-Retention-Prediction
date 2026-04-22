@@ -1,0 +1,83 @@
+/* ═══════════════════════════════════════════════
+   SYNTHETIC ORACLE — Global Styles
+   ═══════════════════════════════════════════════ */
+
+body { font-family: 'Inter', sans-serif; background-color: #0e0e0e; }
+.font-display { font-family: 'Space Grotesk', sans-serif; }
+
+/* Glassmorphism Card */
+.glass-card {
+    background: rgba(38, 38, 38, 0.40);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 0.5px solid rgba(173, 170, 170, 0.12);
+}
+
+/* Neon glow helpers */
+.neon-glow-primary  { box-shadow: 0 0 22px rgba(129, 236, 255, 0.12); }
+.neon-glow-error    { box-shadow: 0 0 22px rgba(255, 113, 108, 0.18); }
+.neon-glow-secondary{ box-shadow: 0 0 22px rgba(172, 137, 255, 0.15); }
+
+/* ── Custom Range Sliders ─────────────────────── */
+input[type="range"].custom-slider { accent-color: #81ecff; }
+input[type="range"].custom-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: #81ecff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px #81ecff;
+    transition: box-shadow 0.2s;
+}
+input[type="range"].custom-slider::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 14px #81ecff, 0 0 24px rgba(129,236,255,0.4);
+}
+
+input[type="range"].custom-slider-secondary { accent-color: #ac89ff; }
+input[type="range"].custom-slider-secondary::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: #ac89ff;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px #ac89ff;
+    transition: box-shadow 0.2s;
+}
+input[type="range"].custom-slider-secondary::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 14px #ac89ff, 0 0 24px rgba(172,137,255,0.4);
+}
+
+/* ── Number Inputs ───────────────────────────── */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* ── Alert Banner Pulse ──────────────────────── */
+@keyframes pulse-slow {
+    0%, 100% { box-shadow: 0 0 25px rgba(255, 113, 108, 0.22); }
+    50%       { box-shadow: 0 0 45px rgba(255, 113, 108, 0.45); }
+}
+.animate-pulse-slow { animation: pulse-slow 2.5s ease-in-out infinite; }
+
+/* ── Spin keyframe ───────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Table hover row ─────────────────────────── */
+tr:hover td { background-color: rgba(255,255,255,0.018); }
+
+/* ── History filter active state ─────────────── */
+.active-filter {
+    color: #81ecff !important;
+    border-color: #81ecff !important;
+}
+
+/* ── Scrollbar thin ─────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #131313; }
+::-webkit-scrollbar-thumb { background: #262626; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #494847; }
+
+/* ── Focus ring override ─────────────────────── */
+input:focus, select:focus, textarea:focus { outline: none; }

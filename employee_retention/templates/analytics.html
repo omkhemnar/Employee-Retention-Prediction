@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Analytics | Employee Retention AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode:"class",
+          theme:{ extend:{
+            colors:{
+              "primary":"#81ecff","secondary":"#ac89ff","tertiary":"#b1ffce",
+              "error":"#ff716c","on-surface":"#ffffff","on-surface-variant":"#adaaaa",
+              "surface":"#0e0e0e","surface-container-low":"#131313",
+              "surface-container-high":"#201f1f","surface-container-highest":"#262626",
+              "background":"#0e0e0e","on-background":"#ffffff",
+              "error-container":"#9f0519","on-error-container":"#ffa8a3"
+            },
+            borderRadius:{"DEFAULT":"1rem","lg":"2rem","full":"9999px"},
+            fontFamily:{"headline":["Space Grotesk"],"display":["Space Grotesk"],"body":["Inter"]}
+          }}
+        }
+    </script>
+</head>
+<body class="text-on-background bg-background min-h-screen overflow-x-hidden">
+
+<!-- NAV -->
+<header class="fixed top-0 left-0 w-full z-[100] flex justify-between items-center px-8 h-16 bg-[#0e0e0e]/80 backdrop-blur-2xl border-b border-white/5">
+    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 font-display font-bold uppercase tracking-widest text-sm">🧠 SYNTHETIC ORACLE</span>
+    <nav class="flex gap-6 font-display uppercase tracking-widest text-xs">
+        <a href="/" class="text-slate-400 hover:text-cyan-300 transition-colors pb-1">Predict</a>
+        <a href="/analytics" class="text-cyan-400 font-bold border-b-2 border-cyan-400 pb-1">Analytics</a>
+        <a href="/history" class="text-slate-400 hover:text-cyan-300 transition-colors pb-1">History</a>
+    </nav>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="fixed left-0 top-0 h-screen flex flex-col z-[90] w-64 bg-[#131313]/90 backdrop-blur-3xl border-r border-white/5 pt-16">
+    <div class="px-6 py-6 border-b border-white/5">
+        <p class="font-display font-bold text-cyan-400 text-base">Retention Core</p>
+        <p class="text-slate-500 text-[10px] uppercase tracking-wider mt-1">AI Probability Engine v5.0</p>
+    </div>
+    <nav class="flex-1 py-4">
+        <a href="/" class="flex items-center gap-3 px-6 py-3 text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:translate-x-1 transition-all text-sm">
+            <span class="material-symbols-outlined text-lg">psychology_alt</span> Predict
+        </a>
+        <a href="/analytics" class="flex items-center gap-3 px-6 py-3 text-cyan-400 bg-cyan-500/10 border-r-4 border-cyan-400 text-sm font-medium">
+            <span class="material-symbols-outlined text-lg">analytics</span> Analytics
+        </a>
+        <a href="/history" class="flex items-center gap-3 px-6 py-3 text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:translate-x-1 transition-all text-sm">
+            <span class="material-symbols-outlined text-lg">history</span> History
+        </a>
+    </nav>
+    <div class="p-6">
+        <a href="/" class="block w-full text-center bg-surface-container-highest border border-white/10 rounded-xl py-2.5 text-xs font-bold uppercase tracking-widest text-primary hover:bg-primary/10 transition-colors">
+            New Analysis
+        </a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="ml-64 pt-20 px-8 pb-16">
+    <div class="mt-6 mb-8">
+        <h1 class="font-display text-3xl font-bold text-on-surface">HR Analytics Dashboard</h1>
+        <p class="text-on-surface-variant mt-1 text-sm">Data-driven insights derived from the employee attrition dataset.</p>
+    </div>
+
+    {% if not charts_data %}
+        <div class="glass-card rounded-xl p-12 text-center border border-dashed border-white/10">
+            <span class="material-symbols-outlined text-5xl text-on-surface-variant mb-4 block">cloud_off</span>
+            <p class="font-display font-bold text-xl text-on-surface-variant">No Data Available</p>
+            <p class="text-sm text-on-surface-variant mt-2">Run <code class="bg-surface-container-highest px-2 py-0.5 rounded text-primary">python train_model.py</code> to generate the analytics dataset.</p>
+        </div>
+    {% else %}
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass-card rounded-xl p-5 neon-glow-primary">
+            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold mb-1">Total Employees</p>
+            <p class="font-display text-3xl font-bold text-primary">{{ charts_data.total_employees }}</p>
+        </div>
+        <div class="glass-card rounded-xl p-5 {% if charts_data.attrition_rate > 13 %}border border-error/30{% else %}border border-tertiary/30{% endif %}">
+            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold mb-1">Attrition Rate</p>
+            <p class="font-display text-3xl font-bold {% if charts_data.attrition_rate > 13 %}text-error{% else %}text-tertiary{% endif %}">{{ charts_data.attrition_rate }}%</p>
+        </div>
+        <div class="glass-card rounded-xl p-5">
+            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold mb-1">Employees Left</p>
+            <p class="font-display text-3xl font-bold text-secondary">{{ charts_data.pie_values[0] }}</p>
+        </div>
+        <div class="glass-card rounded-xl p-5">
+            <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold mb-1">Employees Stayed</p>
+            <p class="font-display text-3xl font-bold text-tertiary">{{ charts_data.pie_values[1] }}</p>
+        </div>
+    </div>
+
+    <!-- AI Insights -->
+    <div class="glass-card rounded-xl p-6 mb-8 border border-secondary/20">
+        <h3 class="font-display font-bold text-secondary flex items-center gap-2 mb-4 text-base uppercase tracking-widest">
+            <span class="material-symbols-outlined">auto_awesome</span> AI-Generated Insights
+        </h3>
+        <div class="space-y-3">
+            {% for insight in insights %}
+            <p class="text-sm text-on-surface-variant leading-relaxed flex items-start gap-3">
+                <span class="text-secondary mt-0.5 flex-shrink-0">▸</span> {{ insight }}
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+
+        <!-- Salary vs Attrition Rate -->
+        <div class="glass-card rounded-xl p-6 neon-glow-primary">
+            <h4 class="font-display font-bold text-sm uppercase tracking-widest mb-5 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">payments</span> Attrition Rate by Salary Bracket
+            </h4>
+            <div class="relative h-64">
+                <canvas id="salaryChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Job Satisfaction vs Attrition Count -->
+        <div class="glass-card rounded-xl p-6">
+            <h4 class="font-display font-bold text-sm uppercase tracking-widest mb-5 flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary">sentiment_satisfied</span> Attrition by Job Satisfaction
+            </h4>
+            <div class="relative h-64">
+                <canvas id="jobsatChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Overall Attrition Pie -->
+        <div class="glass-card rounded-xl p-6">
+            <h4 class="font-display font-bold text-sm uppercase tracking-widest mb-5 flex items-center gap-2">
+                <span class="material-symbols-outlined text-tertiary">pie_chart</span> Overall Attrition Split
+            </h4>
+            <div class="relative h-64 flex items-center justify-center">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Cluster Distribution -->
+        <div class="glass-card rounded-xl p-6">
+            <h4 class="font-display font-bold text-sm uppercase tracking-widest mb-5 flex items-center gap-2">
+                <span class="material-symbols-outlined text-error">groups</span> Employee Segment Distribution
+            </h4>
+            <div class="relative h-64">
+                <canvas id="clusterChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+</main>
+
+<script>
+{% if charts_data %}
+const chartDefaults = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#adaaaa', font: { family: 'Inter', size: 11 } } } },
+};
+
+// Chart.js default font color
+Chart.defaults.color = '#adaaaa';
+
+// ── Salary vs Attrition Rate (Bar) ──
+new Chart(document.getElementById('salaryChart'), {
+    type: 'bar',
+    data: {
+        labels:   {{ charts_data.salary_labels|tojson }},
+        datasets: [{
+            label: 'Attrition Rate (%)',
+            data:  {{ charts_data.salary_rates|tojson }},
+            backgroundColor: ['rgba(255,113,108,0.7)','rgba(172,137,255,0.7)','rgba(129,236,255,0.7)','rgba(177,255,206,0.7)'],
+            borderColor:     ['#ff716c','#ac89ff','#81ecff','#b1ffce'],
+            borderWidth: 1.5, borderRadius: 8,
+        }]
+    },
+    options: { ...chartDefaults, scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#adaaaa' } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#adaaaa', callback: v => v + '%' }, beginAtZero: true }
+    }}
+});
+
+// ── Job Satisfaction vs Attrition Count (Bar) ──
+new Chart(document.getElementById('jobsatChart'), {
+    type: 'bar',
+    data: {
+        labels:   {{ charts_data.jobsat_labels|tojson }},
+        datasets: [{
+            label: 'Employees Left',
+            data:  {{ charts_data.jobsat_counts|tojson }},
+            backgroundColor: 'rgba(172,137,255,0.65)',
+            borderColor:     '#ac89ff',
+            borderWidth: 1.5, borderRadius: 8,
+        }]
+    },
+    options: { ...chartDefaults, scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#adaaaa' }, title: { display: true, text: 'Satisfaction Level (1=Low, 4=High)', color: '#767575' } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#adaaaa' }, beginAtZero: true }
+    }}
+});
+
+// ── Pie Chart ──
+new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+        labels:   {{ charts_data.pie_labels|tojson }},
+        datasets: [{
+            data:            {{ charts_data.pie_values|tojson }},
+            backgroundColor: ['rgba(255,113,108,0.75)','rgba(177,255,206,0.65)'],
+            borderColor:     ['#ff716c','#b1ffce'],
+            borderWidth: 2, hoverOffset: 8,
+        }]
+    },
+    options: { ...chartDefaults, cutout: '68%',
+        plugins: { legend: { position: 'bottom', labels: { color: '#adaaaa', padding: 16 } } }
+    }
+});
+
+// ── Cluster Distribution (Horizontal Bar) ──
+new Chart(document.getElementById('clusterChart'), {
+    type: 'bar',
+    data: {
+        labels:   {{ charts_data.cluster_labels|tojson }},
+        datasets: [{
+            label: 'Employee Count',
+            data:  {{ charts_data.cluster_counts|tojson }},
+            backgroundColor: ['rgba(255,113,108,0.65)','rgba(172,137,255,0.65)','rgba(129,236,255,0.65)','rgba(177,255,206,0.65)'],
+            borderColor:     ['#ff716c','#ac89ff','#81ecff','#b1ffce'],
+            borderWidth: 1.5, borderRadius: 8,
+        }]
+    },
+    options: { ...chartDefaults, indexAxis: 'y', scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#adaaaa' }, beginAtZero: true },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#adaaaa' } }
+    }}
+});
+
+{% endif %}
+</script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Synthetic Oracle | Employee Retention AI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#6300e2",
+                      "surface-bright": "#2c2c2c",
+                      "tertiary-fixed": "#00ffa3",
+                      "tertiary-fixed-dim": "#00ef99",
+                      "surface": "#0e0e0e",
+                      "on-secondary": "#290067",
+                      "outline-variant": "#494847",
+                      "surface-container-lowest": "#000000",
+                      "primary": "#81ecff",
+                      "secondary-fixed-dim": "#ceb9ff",
+                      "tertiary": "#b1ffce",
+                      "tertiary-container": "#00ffa3",
+                      "surface-container-high": "#201f1f",
+                      "inverse-on-surface": "#565554",
+                      "on-primary-fixed": "#003840",
+                      "surface-dim": "#0e0e0e",
+                      "surface-container-highest": "#262626",
+                      "surface-container-low": "#131313",
+                      "primary-fixed": "#00e3fd",
+                      "surface-tint": "#81ecff",
+                      "on-primary": "#005762",
+                      "inverse-primary": "#006976",
+                      "on-surface-variant": "#adaaaa",
+                      "on-error": "#490006",
+                      "secondary-fixed": "#dac9ff",
+                      "secondary-dim": "#874cff",
+                      "inverse-surface": "#fcf8f8",
+                      "tertiary-dim": "#00ef99",
+                      "error-dim": "#d7383b",
+                      "secondary-container": "#7000ff",
+                      "on-tertiary": "#00663e",
+                      "on-tertiary-fixed-variant": "#00673f",
+                      "primary-dim": "#00d4ec",
+                      "on-secondary-container": "#f8f1ff",
+                      "on-primary-container": "#004d57",
+                      "on-primary-fixed-variant": "#005762",
+                      "surface-container": "#1a1919",
+                      "on-tertiary-container": "#005c38",
+                      "primary-fixed-dim": "#00d4ec",
+                      "primary-container": "#00e3fd",
+                      "on-error-container": "#ffa8a3",
+                      "on-tertiary-fixed": "#00472a",
+                      "error-container": "#9f0519",
+                      "secondary": "#ac89ff",
+                      "on-surface": "#ffffff",
+                      "outline": "#777575",
+                      "on-background": "#ffffff",
+                      "surface-variant": "#262626",
+                      "on-secondary-fixed": "#41009a",
+                      "background": "#0e0e0e",
+                      "error": "#ff716c"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem",
+                      "lg": "2rem",
+                      "xl": "3rem",
+                      "full": "9999px"
+              },
+              "fontFamily": {
+                      "headline": ["Space Grotesk"],
+                      "display": ["Space Grotesk"],
+                      "body": ["Inter"],
+                      "label": ["Inter"]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #0e0e0e; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .glass-card {
+            background: rgba(38, 38, 38, 0.4);
+            backdrop-filter: blur(24px);
+            border: 0.5px solid rgba(173, 170, 170, 0.15);
+        }
+        .neon-glow-primary { box-shadow: 0 0 20px rgba(129, 236, 255, 0.15); }
+        .neon-glow-error { box-shadow: 0 0 20px rgba(255, 113, 108, 0.2); }
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #81ecff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px #81ecff;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="text-on-background bg-background min-h-screen overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full z-[100] flex justify-between items-center px-8 h-20 bg-[#0e0e0e]/60 backdrop-blur-2xl bg-[#131313] shadow-[0_1px_0_0_rgba(255,255,255,0.05)] shadow-2xl shadow-cyan-900/10">
+<div class="flex items-center gap-4">
+<span class="text-xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 font-headline uppercase tracking-widest text-xs">SYNTHETIC ORACLE</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<nav class="flex gap-6 text-slate-500 font-['Space_Grotesk'] uppercase tracking-widest text-xs">
+<a class="text-cyan-400 font-bold border-b-2 border-cyan-400 pb-1" href="#">Dashboard</a>
+<a class="text-slate-500 hover:text-slate-300 transition-colors pb-1" href="#">Predictions</a>
+<a class="text-slate-500 hover:text-slate-300 transition-colors pb-1" href="#">Talent Core</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-slate-500 hover:text-slate-200 transition-colors">notifications</button>
+<button class="material-symbols-outlined text-slate-500 hover:text-slate-200 transition-colors">history</button>
+<button class="bg-gradient-to-r from-secondary to-primary text-on-primary-fixed font-bold px-6 py-2 rounded-full text-xs uppercase tracking-widest hover:opacity-90 transition-all scale-98 active:opacity-80">Execute Forecast</button>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full flex flex-col z-[90] bg-[#131313]/80 backdrop-blur-3xl h-screen w-72 border-r border-white/5 bg-gradient-to-b from-[#131313] to-[#0e0e0e] shadow-[20px_0_40px_-20px_rgba(0,0,0,0.5)] pt-24">
+<div class="px-6 mb-8">
+<p class="font-['Space_Grotesk'] font-bold text-cyan-400 text-lg">Retention Core</p>
+<p class="text-slate-500 text-[10px] uppercase tracking-tighter">AI Probability Engine v4.2</p>
+</div>
+<nav class="flex-1">
+<div class="bg-cyan-500/10 text-cyan-400 border-r-4 border-cyan-400 px-6 py-4 flex items-center gap-4 cursor-pointer font-['Inter'] text-sm tracking-wide">
+<span class="material-symbols-outlined">analytics</span>
+<span>Neural Pulse</span>
+</div>
+<div class="text-slate-500 px-6 py-4 flex items-center gap-4 hover:text-slate-200 hover:bg-white/5 transition-all duration-200 cursor-pointer font-['Inter'] text-sm tracking-wide hover:translate-x-1 transition-transform">
+<span class="material-symbols-outlined">query_stats</span>
+<span>Attrition Flux</span>
+</div>
+<div class="text-slate-500 px-6 py-4 flex items-center gap-4 hover:text-slate-200 hover:bg-white/5 transition-all duration-200 cursor-pointer font-['Inter'] text-sm tracking-wide hover:translate-x-1 transition-transform">
+<span class="material-symbols-outlined">groups_3</span>
+<span>Talent Matrix</span>
+</div>
+<div class="text-slate-500 px-6 py-4 flex items-center gap-4 hover:text-slate-200 hover:bg-white/5 transition-all duration-200 cursor-pointer font-['Inter'] text-sm tracking-wide hover:translate-x-1 transition-transform">
+<span class="material-symbols-outlined">psychology</span>
+<span>Forecasting</span>
+</div>
+<div class="text-slate-500 px-6 py-4 flex items-center gap-4 hover:text-slate-200 hover:bg-white/5 transition-all duration-200 cursor-pointer font-['Inter'] text-sm tracking-wide hover:translate-x-1 transition-transform">
+<span class="material-symbols-outlined">tune</span>
+<span>Oracle Settings</span>
+</div>
+</nav>
+<div class="p-6">
+<button class="w-full bg-surface-container-highest border border-white/10 rounded-xl py-3 text-xs uppercase font-bold tracking-widest text-primary hover:bg-primary/10 transition-colors">
+                New Analysis
+            </button>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-72 pt-28 px-8 pb-12">
+<div class="grid grid-cols-12 gap-8">
+<!-- PREDICTION PANEL -->
+<section class="col-span-12 lg:col-span-5 flex flex-col gap-8">
+<div class="glass-card rounded-xl p-8 neon-glow-primary">
+<h2 class="font-display text-2xl font-bold mb-6 text-primary flex items-center gap-3">
+<span class="material-symbols-outlined">psychology_alt</span>
+                        Predictive Input
+                    </h2>
+<form class="space-y-8">
+<div class="space-y-6">
+<div>
+<div class="flex justify-between mb-3">
+<label class="text-xs uppercase tracking-widest text-on-surface-variant font-bold">Job Satisfaction</label>
+<span class="text-primary font-mono text-xs">4.2 / 5.0</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider" max="5" min="1" step="0.1" type="range" value="4.2"/>
+</div>
+<div>
+<div class="flex justify-between mb-3">
+<label class="text-xs uppercase tracking-widest text-on-surface-variant font-bold">Work-Life Balance</label>
+<span class="text-primary font-mono text-xs">2.8 / 5.0</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider" max="5" min="1" step="0.1" type="range" value="2.8"/>
+</div>
+<div>
+<div class="flex justify-between mb-3">
+<label class="text-xs uppercase tracking-widest text-on-surface-variant font-bold">Performance</label>
+<span class="text-primary font-mono text-xs">4.9 / 5.0</span>
+</div>
+<input class="w-full h-1 bg-surface-container-highest rounded-lg appearance-none cursor-pointer custom-slider" max="5" min="1" step="0.1" type="range" value="4.9"/>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-2">
+<label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold px-1">Age</label>
+<input class="w-full bg-surface-container-low border-0 rounded-xl px-4 py-3 text-on-surface focus:ring-1 focus:ring-primary transition-all placeholder:text-surface-container-highest" placeholder="32" type="number"/>
+</div>
+<div class="space-y-2">
+<label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold px-1">Income ($)</label>
+<input class="w-full bg-surface-container-low border-0 rounded-xl px-4 py-3 text-on-surface focus:ring-1 focus:ring-primary transition-all placeholder:text-surface-container-highest" placeholder="125,000" type="number"/>
+</div>
+<div class="space-y-2 col-span-2">
+<label class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold px-1">Tenure (Years)</label>
+<input class="w-full bg-surface-container-low border-0 rounded-xl px-4 py-3 text-on-surface focus:ring-1 focus:ring-primary transition-all placeholder:text-surface-container-highest" placeholder="4.5" type="number"/>
+</div>
+</div>
+<button class="w-full py-4 rounded-xl bg-gradient-to-r from-secondary to-primary text-on-primary-fixed font-headline font-bold text-lg tracking-tight hover:opacity-90 transition-all flex items-center justify-center gap-3 group" type="button">
+                            Analyze Employee
+                            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+</form>
+</div>
+<!-- SEGMENTATION -->
+<div class="grid grid-cols-3 gap-4">
+<div class="glass-card rounded-xl p-4 border-l-4 border-error neon-glow-error">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">High Risk</p>
+<p class="text-2xl font-display font-bold text-error">12%</p>
+</div>
+<div class="glass-card rounded-xl p-4 border-l-4 border-secondary shadow-lg shadow-secondary/5">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Medium</p>
+<p class="text-2xl font-display font-bold text-secondary">45%</p>
+</div>
+<div class="glass-card rounded-xl p-4 border-l-4 border-tertiary shadow-lg shadow-tertiary/5">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Stable</p>
+<p class="text-2xl font-display font-bold text-tertiary">43%</p>
+</div>
+</div>
+</section>
+<!-- RESULTS & ANALYTICS -->
+<section class="col-span-12 lg:col-span-7 flex flex-col gap-8">
+<!-- RESULT CARD & GAUGE -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="glass-card rounded-xl p-8 flex flex-col justify-between relative overflow-hidden">
+<div class="relative z-10">
+<span class="px-3 py-1 bg-error-container text-on-error-container text-[10px] font-bold rounded-sm uppercase tracking-widest mb-4 inline-block">System Alert</span>
+<h3 class="font-display text-4xl font-bold text-error leading-tight mb-2 uppercase tracking-tighter">High Risk of Attrition</h3>
+<p class="text-on-surface-variant text-sm max-w-[200px]">Probability exceeds critical threshold based on performance-to-income ratio.</p>
+</div>
+<div class="absolute -right-8 -bottom-8 opacity-10">
+<span class="material-symbols-outlined text-[120px] text-error">warning</span>
+</div>
+</div>
+<div class="glass-card rounded-xl p-8 flex flex-col items-center justify-center text-center">
+<div class="relative w-40 h-40">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-surface-container-highest" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="12"></circle>
+<circle cx="80" cy="80" fill="transparent" r="70" stroke="url(#gradient)" stroke-dasharray="440" stroke-dashoffset="110" stroke-linecap="round" stroke-width="12"></circle>
+<defs>
+<lineargradient id="gradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#ac89ff"></stop>
+<stop offset="100%" stop-color="#ff716c"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-4xl font-display font-bold text-on-surface">75%</span>
+<span class="text-[10px] uppercase font-bold text-on-surface-variant tracking-widest">Score</span>
+</div>
+<div class="absolute inset-0 blur-xl opacity-30 pointer-events-none">
+<svg class="w-full h-full transform -rotate-90">
+<circle cx="80" cy="80" fill="transparent" r="70" stroke="#ff716c" stroke-dasharray="440" stroke-dashoffset="110" stroke-linecap="round" stroke-width="12"></circle>
+</svg>
+</div>
+</div>
+<p class="mt-4 text-xs font-bold text-on-surface-variant uppercase tracking-widest">Oracle Certainty: 92%</p>
+</div>
+</div>
+<!-- EXPLAINABILITY -->
+<div class="glass-card rounded-xl p-8">
+<h4 class="font-display text-lg font-bold mb-6 text-on-surface uppercase tracking-widest">Top Attrition Factors</h4>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest">
+<span class="text-on-surface-variant">Compensation Gap</span>
+<span class="text-on-surface">88% Impact</span>
+</div>
+<div class="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-error w-[88%] rounded-full shadow-[0_0_10px_rgba(255,113,108,0.4)]"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest">
+<span class="text-on-surface-variant">Overtime Frequency</span>
+<span class="text-on-surface">64% Impact</span>
+</div>
+<div class="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary-fixed-dim to-secondary w-[64%] rounded-full"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-bold uppercase tracking-widest">
+<span class="text-on-surface-variant">Promotion Lag</span>
+<span class="text-on-surface">42% Impact</span>
+</div>
+<div class="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-dim to-primary w-[42%] rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- RECOMMENDATIONS -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="glass-card rounded-xl p-6 group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded-lg bg-tertiary-container/20 flex items-center justify-center text-tertiary mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">payments</span>
+</div>
+<h5 class="font-display font-bold text-sm mb-2">Salary Adjust</h5>
+<p class="text-[10px] text-on-surface-variant leading-relaxed">Recommend 12.5% increase to meet market parity.</p>
+</div>
+<div class="glass-card rounded-xl p-6 group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">rocket_launch</span>
+</div>
+<h5 class="font-display font-bold text-sm mb-2">Fast Track</h5>
+<p class="text-[10px] text-on-surface-variant leading-relaxed">High performance profile suitable for L4 transition.</p>
+</div>
+<div class="glass-card rounded-xl p-6 group hover:bg-surface-container-high transition-colors cursor-pointer">
+<div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">diversity_3</span>
+</div>
+<h5 class="font-display font-bold text-sm mb-2">Social Push</h5>
+<p class="text-[10px] text-on-surface-variant leading-relaxed">Schedule mentorship sync to improve belonging score.</p>
+</div>
+</div>
+</section>
+</div>
+<!-- RECENT ANALYSES BENTO SECTION -->
+<section class="mt-12">
+<h4 class="font-display text-xl font-bold mb-6 text-on-surface-variant uppercase tracking-widest">Recent System Audits</h4>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<div class="md:col-span-2 glass-card rounded-xl p-6 relative overflow-hidden min-h-[200px]">
+<img class="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-overlay" data-alt="Futuristic data visualization screens in a dark high-tech room with cyan and magenta glowing lines" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkDPVYHJipCroKY1n0lJBbjwTFt0NU3evKkzP_fOgucU2dr0eVhk7igzqpDI4HgDhO2vZZIC0xexaJ1bvqdON-GDvfxfxJC7EjDvfVv23rkzGM4j4IJI4xYEQ-pRJYjAwpJm8VRqLRFjrTtpDmNV5t6ZrE56opbblpIj54t2z5uT-hKJeEUoEk-7jIQB9Ex3h7WAnskOobYdW_Sn5YKFbbGJSQrfftT82EgMaRp0GwwKc4zOrvERqjLFI7CzPO2QvBcCbmYi8GfaRf"/>
+<div class="relative z-10 flex flex-col h-full justify-between">
+<div>
+<h3 class="text-xl font-bold font-display">Regional Flux Map</h3>
+<p class="text-xs text-on-surface-variant mt-2">Analysis of West Coast engineering hubs completed.</p>
+</div>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-surface-container-highest text-[10px] rounded-full border border-white/5 uppercase font-bold tracking-widest">San Francisco</span>
+<span class="px-3 py-1 bg-surface-container-highest text-[10px] rounded-full border border-white/5 uppercase font-bold tracking-widest">Austin</span>
+</div>
+</div>
+</div>
+<div class="glass-card rounded-xl p-6 flex flex-col justify-center items-center text-center gap-3">
+<div class="text-4xl font-display font-bold text-primary-fixed">1,240</div>
+<p class="text-[10px] uppercase font-bold text-on-surface-variant tracking-widest">Profiles Analyzed</p>
+<div class="w-full h-1 bg-surface-container-low rounded-full mt-2">
+<div class="h-full bg-primary w-3/4"></div>
+</div>
+</div>
+<div class="glass-card rounded-xl p-6 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-tertiary">bolt</span>
+<span class="text-[10px] font-mono text-tertiary">LIVE</span>
+</div>
+<div>
+<p class="text-lg font-bold font-display">System Health</p>
+<p class="text-[10px] text-on-surface-variant uppercase">Latency: 14ms</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Contextual FAB -->
+<button class="fixed bottom-8 right-8 w-16 h-16 bg-primary text-on-primary-container rounded-full flex items-center justify-center shadow-2xl shadow-primary/40 hover:scale-110 active:scale-95 transition-all z-[100] group">
+<span class="material-symbols-outlined text-3xl font-bold">add_chart</span>
+<span class="absolute right-20 bg-surface-container-highest text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Start Macro Analysis</span>
+</button>
+</body></html>
